@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>电商价格自动采集与对比 Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+      body { font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; margin: 20px; }
+      .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+      input { padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; width: min(520px, 100%); }
+      button { padding: 10px 12px; border: 1px solid #1a4fd6; background: #1a4fd6; color: #fff; border-radius: 8px; cursor: pointer; }
+      button.secondary { background: #fff; color: #1a4fd6; }
+      .card { border: 1px solid #eee; border-radius: 12px; padding: 12px; margin-top: 16px; }
+      table { border-collapse: collapse; width: 100%; }
+      th, td { border: 1px solid #eee; padding: 8px; font-size: 14px; vertical-align: top; }
+      th { background: #fafafa; text-align: left; }
+      a { color: #0b57d0; text-decoration: none; }
+      .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #f2f6ff; color: #1a4fd6; font-size: 12px; }
+      #status { color: #666; font-size: 14px; margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <h2>电商商品价格自动化采集与对比</h2>
+    <div class="row">
+      <input id="keyword" placeholder="输入关键词，例如：小米13 / iPhone15" />
+      <button id="run-demo">Demo 运行</button>
+      <button id="run-real" class="secondary">尝试真实采集</button>
+    </div>
+    <div id="status"></div>
+
+    <div class="card">
+      <h3>性价比推荐</h3>
+      <table id="rec-table">
+        <thead><tr><th>#</th><th>平台</th><th>商品</th><th>价格</th><th>理由</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>价格趋势（推荐 Top1）</h3>
+      <canvas id="trend" height="120"></canvas>
+    </div>
+
+    <div class="card">
+      <h3>全量结果（价格升序）</h3>
+      <table id="prod-table">
+        <thead><tr><th>平台</th><th>商品</th><th>价格</th><th>销量</th><th>店铺</th><th>评分</th><th>链接</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const statusEl = $("#status");
+      let trendChart = null;
+
+      $("#run-demo").addEventListener("click", () => run(true));
+      $("#run-real").addEventListener("click", () => run(false));
+
+      initSample();
+
+      async function initSample() {
+        const data = await fetch("/api/sample").then(r => r.json());
+        render(data);
+      }
+
+      async function run(demo) {
+        const keyword = $("#keyword").value.trim();
+        if (!keyword) {
+          statusEl.textContent = "请输入关键词";
+          return;
+        }
+        statusEl.textContent = demo ? "运行中（Demo 数据）..." : "运行中（尝试真实采集，失败会回退 Demo）...";
+        const res = await fetch("/api/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ keyword, demo, providers: ["jd","taobao","pdd"], limit: 20 }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = data.error || "运行失败";
+          return;
+        }
+        statusEl.textContent = `完成：${data.products?.length || 0} 条`;
+        render(data);
+      }
+
+      function render(payload) {
+        const recTbody = $("#rec-table tbody");
+        recTbody.innerHTML = "";
+        (payload.recommendations || []).forEach((r, idx) => {
+          const p = r.product;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${idx+1}</td>
+            <td><span class="tag">${p.platform}</span></td>
+            <td>${escapeHtml(p.title)}</td>
+            <td>${p.price}</td>
+            <td>${escapeHtml(r.reason)}</td>`;
+          recTbody.appendChild(tr);
+        });
+
+        const prodTbody = $("#prod-table tbody");
+        prodTbody.innerHTML = "";
+        (payload.products || []).forEach((p) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><span class="tag">${p.platform}</span></td>
+            <td>${escapeHtml(p.title)}</td>
+            <td>${p.price}</td>
+            <td>${p.sales ?? ""}</td>
+            <td>${escapeHtml(p.shop_name ?? "")}</td>
+            <td>${p.shop_rating ?? ""}</td>
+            <td><a href="${p.url}" target="_blank" rel="noreferrer">打开</a></td>`;
+          prodTbody.appendChild(tr);
+        });
+
+        const top1 = payload.recommendations?.[0]?.product;
+        const hist = top1 ? (payload.histories?.[top1.key] || []) : [];
+        const labels = hist.map(x => new Date(x.observed_at).toLocaleString());
+        const values = hist.map(x => x.price);
+        const ctx = $("#trend");
+        if (trendChart) trendChart.destroy();
+        trendChart = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [{
+              label: top1 ? `${top1.platform}：${top1.title}` : "无数据",
+              data: values,
+              borderColor: "#1a4fd6",
+              tension: 0.2,
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: true } },
+            scales: { y: { beginAtZero: false } }
+          }
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+    </script>
+  </body>
+</html>
+

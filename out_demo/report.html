@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>电商价格对比 - 小米13</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+      body { font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; margin: 20px; }
+      .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+      table { border-collapse: collapse; width: 100%; }
+      th, td { border: 1px solid #eee; padding: 8px; font-size: 14px; vertical-align: top; }
+      th { background: #fafafa; text-align: left; }
+      a { color: #0b57d0; text-decoration: none; }
+      .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #f2f6ff; color: #1a4fd6; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <h2>关键词：小米13</h2>
+    <div class="grid">
+      <div>
+        <h3>性价比推荐</h3>
+        <table id="rec-table">
+          <thead><tr><th>#</th><th>平台</th><th>商品</th><th>价格</th><th>理由</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div>
+        <h3>价格趋势（推荐 Top1）</h3>
+        <canvas id="trend" height="120"></canvas>
+      </div>
+      <div>
+        <h3>全量结果（价格升序）</h3>
+        <table id="prod-table">
+          <thead><tr><th>平台</th><th>商品</th><th>价格</th><th>销量</th><th>店铺</th><th>评分</th><th>链接</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      const payload = {"keyword": "小米13", "products": [{"platform": "pdd", "title": "小米13 12+256 官方标配 全国联保", "price": 2799.0, "sales": 12000, "shop_name": "百亿补贴-数码专营", "shop_rating": 4.6, "url": "https://mobile.yangkeduo.com/goods.html?goods_id=8003001", "product_id": "pdd_8003001", "fetched_at": "2026-06-02T08:02:55.920364+00:00", "extra": {"source": "demo"}, "key": "pdd:pdd_8003001"}, {"platform": "taobao", "title": "小米13 12+256 全新国行 现货", "price": 2899.0, "sales": 2300, "shop_name": "数码严选店", "shop_rating": 4.7, "url": "https://item.taobao.com/item.htm?id=9002001", "product_id": "tb_9002001", "fetched_at": "2026-06-02T08:02:55.920364+00:00", "extra": {"source": "demo"}, "key": "taobao:tb_9002001"}], "groups": [{"group_key": "小米1312256官方标配全国联保", "title_hint": "小米13 12+256 官方标配 全国联保", "items": [{"platform": "pdd", "title": "小米13 12+256 官方标配 全国联保", "price": 2799.0, "sales": 12000, "shop_name": "百亿补贴-数码专营", "shop_rating": 4.6, "url": "https://mobile.yangkeduo.com/goods.html?goods_id=8003001", "product_id": "pdd_8003001", "fetched_at": "2026-06-02T08:02:55.920364+00:00", "extra": {"source": "demo"}, "key": "pdd:pdd_8003001"}]}, {"group_key": "小米1312256全新国行现货", "title_hint": "小米13 12+256 全新国行 现货", "items": [{"platform": "taobao", "title": "小米13 12+256 全新国行 现货", "price": 2899.0, "sales": 2300, "shop_name": "数码严选店", "shop_rating": 4.7, "url": "https://item.taobao.com/item.htm?id=9002001", "product_id": "tb_9002001", "fetched_at": "2026-06-02T08:02:55.920364+00:00", "extra": {"source": "demo"}, "key": "taobao:tb_9002001"}]}], "recommendations": [{"value_score": 0.015437820510021667, "reason": "价格 2799.00，销量 12000，店铺评分 4.6", "product": {"platform": "pdd", "title": "小米13 12+256 官方标配 全国联保", "price": 2799.0, "sales": 12000, "shop_name": "百亿补贴-数码专营", "shop_rating": 4.6, "url": "https://mobile.yangkeduo.com/goods.html?goods_id=8003001", "product_id": "pdd_8003001", "fetched_at": "2026-06-02T08:02:55.920364+00:00", "extra": {"source": "demo"}, "key": "pdd:pdd_8003001"}}, {"value_score": 0.012557277464052982, "reason": "价格 2899.00，销量 2300，店铺评分 4.7", "product": {"platform": "taobao", "title": "小米13 12+256 全新国行 现货", "price": 2899.0, "sales": 2300, "shop_name": "数码严选店", "shop_rating": 4.7, "url": "https://item.taobao.com/item.htm?id=9002001", "product_id": "tb_9002001", "fetched_at": "2026-06-02T08:02:55.920364+00:00", "extra": {"source": "demo"}, "key": "taobao:tb_9002001"}}], "histories": {"pdd:pdd_8003001": [{"price": 2799.0, "observed_at": "2026-06-02T08:02:55.920364+00:00"}]}};
+      const recTbody = document.querySelector("#rec-table tbody");
+      (payload.recommendations || []).forEach((r, idx) => {
+        const p = r.product;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${idx+1}</td>
+          <td><span class="tag">${p.platform}</span></td>
+          <td>${escapeHtml(p.title)}</td>
+          <td>${p.price}</td>
+          <td>${escapeHtml(r.reason)}</td>`;
+        recTbody.appendChild(tr);
+      });
+
+      const prodTbody = document.querySelector("#prod-table tbody");
+      (payload.products || []).forEach((p) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><span class="tag">${p.platform}</span></td>
+          <td>${escapeHtml(p.title)}</td>
+          <td>${p.price}</td>
+          <td>${p.sales ?? ""}</td>
+          <td>${escapeHtml(p.shop_name ?? "")}</td>
+          <td>${p.shop_rating ?? ""}</td>
+          <td><a href="${p.url}" target="_blank" rel="noreferrer">打开</a></td>`;
+        prodTbody.appendChild(tr);
+      });
+
+      const top1 = payload.recommendations?.[0]?.product;
+      const hist = top1 ? (payload.histories?.[top1.key] || []) : [];
+      const labels = hist.map(x => new Date(x.observed_at).toLocaleString());
+      const values = hist.map(x => x.price);
+      const ctx = document.getElementById("trend");
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: top1 ? `${top1.platform}：${top1.title}` : "无数据",
+            data: values,
+            borderColor: "#1a4fd6",
+            tension: 0.2,
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: true },
+          },
+          scales: {
+            y: { beginAtZero: false }
+          }
+        }
+      });
+
+      function escapeHtml(s) {
+        return String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+[
+  {
+    "platform": "jd",
+    "product_id": "1001001",
+    "title": "小米 13 手机 12GB+256GB 黑色",
+    "price": 2999.0,
+    "sales": 5800,
+    "shop_name": "小米京东自营旗舰店",
+    "shop_rating": 4.8,
+    "url": "https://item.jd.com/1001001.html"
+  },
+  {
+    "platform": "taobao",
+    "product_id": "tb_9002001",
+    "title": "小米13 12+256 全新国行 现货",
+    "price": 2899.0,
+    "sales": 2300,
+    "shop_name": "数码严选店",
+    "shop_rating": 4.7,
+    "url": "https://item.taobao.com/item.htm?id=9002001"
+  },
+  {
+    "platform": "pdd",
+    "product_id": "pdd_8003001",
+    "title": "小米13 12+256 官方标配 全国联保",
+    "price": 2799.0,
+    "sales": 12000,
+    "shop_name": "百亿补贴-数码专营",
+    "shop_rating": 4.6,
+    "url": "https://mobile.yangkeduo.com/goods.html?goods_id=8003001"
+  },
+  {
+    "platform": "jd",
+    "product_id": "1001002",
+    "title": "Apple iPhone 15 128GB 黑色",
+    "price": 5599.0,
+    "sales": 21000,
+    "shop_name": "Apple 产品京东自营旗舰店",
+    "shop_rating": 4.9,
+    "url": "https://item.jd.com/1001002.html"
+  },
+  {
+    "platform": "taobao",
+    "product_id": "tb_9002002",
+    "title": "iPhone15 128g 全新未拆封",
+    "price": 5499.0,
+    "sales": 8000,
+    "shop_name": "果粉优选",
+    "shop_rating": 4.8,
+    "url": "https://item.taobao.com/item.htm?id=9002002"
+  }
+]

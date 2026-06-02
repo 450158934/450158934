@@ -1,0 +1,4 @@
+platform,title,price,sales,shop_name,shop_rating,url,product_id,fetched_at,key
+pdd,小米13 12+256 官方标配 全国联保,2799.0,12000,百亿补贴-数码专营,4.6,https://mobile.yangkeduo.com/goods.html?goods_id=8003001,pdd_8003001,2026-06-02T08:03:22.036104+00:00,pdd:pdd_8003001
+taobao,小米13 12+256 全新国行 现货,2899.0,2300,数码严选店,4.7,https://item.taobao.com/item.htm?id=9002001,tb_9002001,2026-06-02T08:03:22.036104+00:00,taobao:tb_9002001
+jd,小米 13 手机 12GB+256GB 黑色,2999.0,5800,小米京东自营旗舰店,4.8,https://item.jd.com/1001001.html,1001001,2026-06-02T08:03:22.036104+00:00,jd:1001001
